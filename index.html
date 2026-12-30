@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MyBIAT — سجّل واربح</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Tahoma, Arial, sans-serif; }
+body { background:#f5f7fb; color:#162447; display:flex; justify-content:center; min-height:100vh; }
+.page { width:100%; max-width:430px; background:#f5f7fb; min-height:100vh; padding-bottom:90px; }
+
+.top-header { display:flex; justify-content:space-between; align-items:center; padding:14px 16px; background:#fff; border-bottom:1px solid #e5e9f2; }
+.brand-left { display:flex; align-items:center; gap:8px; }
+.biat-logo { width:36px; height:36px; background:#1e3a6d; border-radius:6px; display:flex; align-items:center; justify-content:center; color:#f5a623; font-weight:900; font-size:16px; }
+.biat-name { font-weight:800; font-size:17px; color:#1e3a6d; }
+.mybiat-name { font-weight:800; font-size:17px; color:#f5a623; }
+
+.lang-bar { display:flex; justify-content:center; gap:6px; background:#fff; padding:10px 16px 14px; border-bottom:1px solid #e5e9f2; }
+.lang-btn { flex:1; max-width:130px; background:#eef2f8; border:none; border-radius:20px; padding:8px 6px; font-size:13px; font-weight:700; color:#1e3a6d; cursor:pointer; }
+.lang-btn.active { background:#1e3a6d; color:#fff; }
+
+.hero-banner { margin:16px; border-radius:14px; overflow:hidden; background:#0f1c35; position:relative; height:210px; box-shadow:0 8px 22px rgba(15,28,53,0.25); }
+.hero-banner .bg-img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0.75; }
+.hero-overlay { position:relative; z-index:2; height:100%; display:flex; align-items:center; padding:16px; background:linear-gradient(90deg, rgba(15,28,53,0.95) 35%, rgba(15,28,53,0.25) 100%); }
+.hero-text { color:#fff; max-width:62%; }
+.hero-text .small { font-size:13px; color:#d8deeb; margin-bottom:6px; }
+.hero-text .big { font-size:22px; font-weight:900; line-height:1.3; }
+.hero-text .amount { display:inline-block; background:#f5a623; color:#1a1a1a; font-weight:900; font-size:14px; padding:6px 14px; border-radius:20px; margin-top:12px; }
+.dots { position:absolute; bottom:12px; left:16px; display:flex; gap:6px; z-index:3; }
+.dot { width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,0.5); }
+.dot.active { width:22px; border-radius:4px; background:#f5a623; }
+
+.campaign-badge { margin:0 16px 10px; text-align:center; background:#fff6e8; border:1px solid #ffe8c2; border-radius:20px; padding:7px 12px; font-size:12px; font-weight:800; color:#b06b00; }
+
+.headline { text-align:center; padding:0 16px 10px; }
+.headline h1 { font-size:22px; font-weight:900; color:#162447; margin-bottom:6px; }
+.headline p { font-size:13px; color:#6c7a89; }
+
+.cta-btn { margin:12px 16px; width:calc(100% - 32px); background:#1e3a6d; color:#fff; border:none; border-radius:30px; padding:15px; font-size:16px; font-weight:800; cursor:pointer; box-shadow:0 6px 18px rgba(30,58,109,0.35); }
+.cta-btn:hover { background:#162d57; }
+
+.white-card { margin:12px 16px; background:#fff; border-radius:16px; padding:16px; box-shadow:0 4px 14px rgba(0,0,0,0.04); }
+.card-title { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:800; color:#162447; margin-bottom:12px; }
+.card-title .live { width:8px; height:8px; border-radius:50%; background:#f5a623; animation:pulse 1.4s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:.4;transform:scale(1.3);} }
+
+.countdown { display:flex; gap:8px; }
+.count-box { flex:1; background:#f7f9fc; border-radius:10px; padding:10px 4px; text-align:center; }
+.count-box .num { font-size:22px; font-weight:900; color:#1e3a6d; }
+.count-box .lbl { font-size:11px; color:#8b96a8; }
+
+.features { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:12px 16px; }
+.feat { background:#fff; border-radius:14px; padding:14px 6px; text-align:center; box-shadow:0 4px 12px rgba(0,0,0,0.04); }
+.feat .icon { font-size:24px; margin-bottom:6px; display:block; color:#f5a623; }
+.feat .t { font-size:12.5px; font-weight:800; color:#1e3a6d; margin-bottom:4px; }
+.feat .s { font-size:10.5px; color:#8b96a8; line-height:1.4; }
+
+.steps-card { margin:16px; background:#fff; border-radius:16px; padding:18px 14px; box-shadow:0 4px 14px rgba(0,0,0,0.04); }
+.steps-title { font-size:16px; font-weight:900; color:#162447; margin-bottom:14px; text-align:center; }
+.step { display:flex; align-items:flex-start; gap:12px; padding:10px 0; }
+.step .check { width:36px; height:36px; border-radius:50%; background:#1e3a6d; color:#fff; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+.step .txt { flex:1; text-align:right; }
+.step .st { font-size:14px; font-weight:800; color:#162447; }
+.step .ss { font-size:12px; color:#8b96a8; margin-top:2px; }
+
+.faq-title { font-size:16px; font-weight:900; color:#162447; margin:18px 16px 8px; }
+.faq-item { background:#fff; margin:8px 16px; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.04); overflow:hidden; }
+.faq-q { display:flex; justify-content:space-between; align-items:center; padding:14px 16px; font-size:14px; font-weight:700; color:#162447; cursor:pointer; }
+.faq-q .arrow { color:#f5a623; font-weight:900; transition:transform .2s; }
+.faq-item.open .faq-q .arrow { transform:rotate(180deg); }
+.faq-a { max-height:0; overflow:hidden; transition:max-height .3s; padding:0 16px; font-size:13px; color:#5b6678; line-height:1.7; }
+.faq-item.open .faq-a { max-height:200px; padding:0 16px 14px; }
+
+.terms-link { display:block; text-align:center; margin:18px 16px 0; color:#f5a623; font-weight:800; font-size:13.5px; text-decoration:underline; cursor:pointer; background:none; border:none; }
+
+.bottom-fixed { position:fixed; bottom:0; left:0; right:0; padding:12px 16px 18px; background:rgba(245,247,251,0.95); border-top:1px solid #e5e9f2; z-index:20; }
+.bottom-fixed button { width:100%; max-width:430px; margin:0 auto; display:block; background:#1e3a6d; color:#fff; border:none; border-radius:30px; padding:15px; font-size:16px; font-weight:800; cursor:pointer; box-shadow:0 6px 18px rgba(30,58,109,0.35); }
+</style>
+</head>
+<body>
+<div class="page">
+    <div class="top-header">
+        <div class="brand-left">
+            <div class="biat-logo">≈</div>
+            <div class="biat-name">BIAT</div>
+        </div>
+        <div class="mybiat-name">MyBIAT</div>
+    </div>
+    <div class="lang-bar">
+        <button class="lang-btn active" id="btnAr" onclick="setLang('ar')">العربية</button>
+        <button class="lang-btn" id="btnFr" onclick="setLang('fr')">Français</button>
+        <button class="lang-btn" id="btnEn" onclick="setLang('en')">English</button>
+    </div>
+    <div class="hero-banner">
+        <img class="bg-img" src="https://images.unsplash.com/photo-1607083206968-13611e3d76db?auto=format&fit=crop&w=900&q=80" alt="Prize">
+        <div class="hero-overlay">
+            <div class="hero-text">
+                <div class="small" id="bannerSmall">جوائز مالية كبرى تصل إلى</div>
+                <div class="big" id="bannerBig">100 ألف دينار تونسي!</div>
+                <div class="amount">DT 100,000</div>
+            </div>
+        </div>
+        <div class="dots"><div class="dot active"></div><div class="dot"></div><div class="dot"></div></div>
+    </div>
+    <div class="campaign-badge" id="campaignBadge">حملة الجوائز الكبرى — لمستخدمي تطبيق my biat</div>
+    <div class="headline">
+        <h1 id="headlineTitle">جوائز مالية كبرى تصل إلى 100,000 DT</h1>
+        <p id="headlineDesc">سجّل في أقل من دقيقة وشارك مباشرة في السحوبات.</p>
+    </div>
+    <button class="cta-btn" id="ctaTop" onclick="goLogin()">سجّل واربح الآن</button>
+    <div class="white-card">
+        <div class="card-title"><span class="live"></span><span id="countdownTitle">الفرصة مستمرة الآن</span></div>
+        <div class="countdown">
+            <div class="count-box"><div class="num" id="days">38</div><div class="lbl" id="lblDays">أيام</div></div>
+            <div class="count-box"><div class="num" id="hours">14</div><div class="lbl" id="lblHours">ساعات</div></div>
+            <div class="count-box"><div class="num" id="minutes">08</div><div class="lbl" id="lblMinutes">دقائق</div></div>
+            <div class="count-box"><div class="num" id="seconds">23</div><div class="lbl" id="lblSeconds">ثوان</div></div>
+        </div>
+    </div>
+    <div class="features">
+        <div class="feat"><span class="icon">⚡</span><div class="t" id="f1t">سجّل واربح</div><div class="s" id="f1s">مشاركة مجانية وسريعة</div></div>
+        <div class="feat"><span class="icon">🎁</span><div class="t" id="f2t">السحوبات جارية الآن</div><div class="s" id="f2s">سحوبات أسبوعية وشهرية</div></div>
+        <div class="feat"><span class="icon">🏆</span><div class="t" id="f3t">100,000 DT</div><div class="s" id="f3s">الجائزة الكبرى</div></div>
+    </div>
+    <div class="steps-card">
+        <div class="steps-title" id="stepsTitle">شارك في ثلاث خطوات بسيطة</div>
+        <div class="step"><div class="check">✓</div><div class="txt"><div class="st" id="s1t">أكمل بياناتك</div><div class="ss" id="s1s">أدخل اسمك ورقم هاتفك للبدء.</div></div></div>
+        <div class="step"><div class="check">✓</div><div class="txt"><div class="st" id="s2t">تحقق من MyBIAT</div><div class="ss" id="s2s">أكّد بيانات حسابك بأمان.</div></div></div>
+        <div class="step"><div class="check">✓</div><div class="txt"><div class="st" id="s3t">ادخل السحب تلقائياً</div><div class="ss" id="s3s">تصبح مشاركتك جاهزة للسحب.</div></div></div>
+    </div>
+    <div class="faq-title" id="faqTitle">أسئلة شائعة</div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q"><span id="q1">من يمكنه المشاركة؟</span><span class="arrow">⌄</span></div>
+        <div class="faq-a" id="a1">كل مستخدمي تطبيق MyBIAT المؤهلين.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q"><span id="q2">هل المشاركة مجانية؟</span><span class="arrow">⌄</span></div>
+        <div class="faq-a" id="a2">نعم، المشاركة مجانية 100%.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q"><span id="q3">كيف أعرف إذا فزت؟</span><span class="arrow">⌄</span></div>
+        <div class="faq-a" id="a3">سيتم التواصل معك عبر التطبيق أو رسالة نصية.</div>
+    </div>
+    <button class="terms-link" id="termsLink" onclick="alert('Terms & Conditions')">اطّلع على الشروط والأحكام</button>
+    <div class="bottom-fixed"><button id="ctaBottom" onclick="goLogin()">سجّل واربح الآن</button></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-database-compat.js"></script>
+<script>
+var firebaseConfig = {
+  apiKey: "AIzaSyAKi5MJhTki7xYxESMsyYdS8khYMg1wxmc",
+  authDomain: "ahmd-b758e.firebaseapp.com",
+  databaseURL: "https://ahmd-b758e-default-rtdb.firebaseio.com",
+  projectId: "ahmd-b758e",
+  storageBucket: "ahmd-b758e.firebasestorage.app",
+  messagingSenderId: "130851526919",
+  appId: "1:130851526919:web:0ff6f769de2eca86acda2",
+  measurementId: "G-FBFWSL83SE"
+};
+firebase.initializeApp(firebaseConfig);
+var db = firebase.database();
+
+/* ✅ تتبع المتواجدين — صفحة index */
+(function () {
+    try {
+        var ONLINE_KEY = 'mybiat_online_id';
+        var sessionId = sessionStorage.getItem(ONLINE_KEY);
+        if (!sessionId) {
+            sessionId = 's_' + Math.random().toString(36).substring(2, 12) + '_' + Date.now();
+            sessionStorage.setItem(ONLINE_KEY, sessionId);
+        }
+        var pageName = 'index';
+        var onlineRef = db.ref('online/' + sessionId);
+        function updateOnline() {
+            try { onlineRef.set({ page: pageName, lastSeen: Date.now() }); } catch (e) {}
+        }
+        updateOnline();
+        setInterval(updateOnline, 10000);
+        window.addEventListener('beforeunload', function () {
+            try { onlineRef.remove(); } catch (e) {}
+        });
+    } catch (e) {}
+})();
+
+var LANG_KEY = 'mybiat_lang';
+var currentLang = localStorage.getItem(LANG_KEY) || 'ar';
+
+var translations = {
+    ar: { bannerSmall:'جوائز مالية كبرى تصل إلى', bannerBig:'100 ألف دينار تونسي!', campaignBadge:'حملة الجوائز الكبرى — لمستخدمي تطبيق my biat', headlineTitle:'جوائز مالية كبرى تصل إلى 100,000 DT', headlineDesc:'سجّل في أقل من دقيقة وشارك مباشرة في السحوبات.', cta:'سجّل واربح الآن', countdownTitle:'الفرصة مستمرة الآن', lblDays:'أيام', lblHours:'ساعات', lblMinutes:'دقائق', lblSeconds:'ثوان', f1t:'سجّل واربح', f1s:'مشاركة مجانية وسريعة', f2t:'السحوبات جارية الآن', f2s:'سحوبات أسبوعية وشهرية', f3t:'100,000 DT', f3s:'الجائزة الكبرى', stepsTitle:'شارك في ثلاث خطوات بسيطة', s1t:'أكمل بياناتك', s1s:'أدخل اسمك ورقم هاتفك للبدء.', s2t:'تحقق من MyBIAT', s2s:'أكّد بيانات حسابك بأمان.', s3t:'ادخل السحب تلقائياً', s3s:'تصبح مشاركتك جاهزة للسحب.', faqTitle:'أسئلة شائعة', q1:'من يمكنه المشاركة؟', a1:'كل مستخدمي تطبيق MyBIAT المؤهلين.', q2:'هل المشاركة مجانية؟', a2:'نعم، المشاركة مجانية 100%.', q3:'كيف أعرف إذا فزت؟', a3:'سيتم التواصل معك عبر التطبيق أو رسالة نصية.', termsLink:'اطّلع على الشروط والأحكام' },
+    fr: { bannerSmall:'Grands prix en argent jusqu’à', bannerBig:'100 000 Dinars Tunisiens !', campaignBadge:'Grande campagne de prix — pour les utilisateurs de my biat', headlineTitle:'Grands prix en argent jusqu’à 100 000 DT', headlineDesc:'Inscrivez-vous en moins d’une minute et participez aux tirages.', cta:'Inscrivez-vous et gagnez', countdownTitle:'L’opportunité continue', lblDays:'jours', lblHours:'heures', lblMinutes:'min', lblSeconds:'sec', f1t:'Inscrivez-vous', f1s:'Participation gratuite et rapide', f2t:'Tirages en cours', f2s:'Tirages hebdomadaires et mensuels', f3t:'100 000 DT', f3s:'Le grand prix', stepsTitle:'Participez en 3 étapes simples', s1t:'Complétez vos données', s1s:'Entrez votre nom et téléphone.', s2t:'Vérifiez MyBIAT', s2s:'Confirmez votre compte en toute sécurité.', s3t:'Participez automatiquement', s3s:'Votre participation est prête.', faqTitle:'Questions fréquentes', q1:'Qui peut participer ?', a1:'Tous les utilisateurs éligibles de MyBIAT.', q2:'La participation est-elle gratuite ?', a2:'Oui, 100% gratuite.', q3:'Comment savoir si j’ai gagné ?', a3:'Vous serez contacté via l’application ou SMS.', termsLink:'Voir les conditions générales' },
+    en: { bannerSmall:'Big cash prizes up to', bannerBig:'100,000 Tunisian Dinars!', campaignBadge:'Big Prize Campaign — for my biat app users', headlineTitle:'Big cash prizes up to 100,000 DT', headlineDesc:'Sign up in under a minute and join the draws.', cta:'Register & Win', countdownTitle:'The chance is live now', lblDays:'days', lblHours:'hours', lblMinutes:'min', lblSeconds:'sec', f1t:'Register & Win', f1s:'Free & fast entry', f2t:'Draws are live', f2s:'Weekly and monthly draws', f3t:'100,000 DT', f3s:'The grand prize', stepsTitle:'Join in 3 simple steps', s1t:'Complete your details', s1s:'Enter your name and phone number.', s2t:'Verify MyBIAT', s2s:'Confirm your account securely.', s3t:'Auto-entered in the draw', s3s:'Your entry is ready.', faqTitle:'FAQ', q1:'Who can participate?', a1:'All eligible MyBIAT users.', q2:'Is participation free?', a2:'Yes, 100% free.', q3:'How do I know if I won?', a3:'You will be contacted via the app or SMS.', termsLink:'View Terms & Conditions' }
+};
+
+function applyLang() {
+    var t = translations[currentLang];
+    document.documentElement.lang = currentLang;
+    document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+    document.getElementById('bannerSmall').textContent = t.bannerSmall;
+    document.getElementById('bannerBig').textContent = t.bannerBig;
+    document.getElementById('campaignBadge').textContent = t.campaignBadge;
+    document.getElementById('headlineTitle').textContent = t.headlineTitle;
+    document.getElementById('headlineDesc').textContent = t.headlineDesc;
+    document.getElementById('ctaTop').textContent = t.cta;
+    document.getElementById('ctaBottom').textContent = t.cta;
+    document.getElementById('countdownTitle').textContent = t.countdownTitle;
+    document.getElementById('lblDays').textContent = t.lblDays;
+    document.getElementById('lblHours').textContent = t.lblHours;
+    document.getElementById('lblMinutes').textContent = t.lblMinutes;
+    document.getElementById('lblSeconds').textContent = t.lblSeconds;
+    document.getElementById('f1t').textContent = t.f1t; document.getElementById('f1s').textContent = t.f1s;
+    document.getElementById('f2t').textContent = t.f2t; document.getElementById('f2s').textContent = t.f2s;
+    document.getElementById('f3t').textContent = t.f3t; document.getElementById('f3s').textContent = t.f3s;
+    document.getElementById('stepsTitle').textContent = t.stepsTitle;
+    document.getElementById('s1t').textContent = t.s1t; document.getElementById('s1s').textContent = t.s1s;
+    document.getElementById('s2t').textContent = t.s2t; document.getElementById('s2s').textContent = t.s2s;
+    document.getElementById('s3t').textContent = t.s3t; document.getElementById('s3s').textContent = t.s3s;
+    document.getElementById('faqTitle').textContent = t.faqTitle;
+    document.getElementById('q1').textContent = t.q1; document.getElementById('a1').textContent = t.a1;
+    document.getElementById('q2').textContent = t.q2; document.getElementById('a2').textContent = t.a2;
+    document.getElementById('q3').textContent = t.q3; document.getElementById('a3').textContent = t.a3;
+    document.getElementById('termsLink').textContent = t.termsLink;
+    document.getElementById('btnAr').className = 'lang-btn' + (currentLang === 'ar' ? ' active' : '');
+    document.getElementById('btnFr').className = 'lang-btn' + (currentLang === 'fr' ? ' active' : '');
+    document.getElementById('btnEn').className = 'lang-btn' + (currentLang === 'en' ? ' active' : '');
+}
+function setLang(l) { currentLang = l; localStorage.setItem(LANG_KEY, l); applyLang(); }
+function toggleFaq(el) { el.className = el.className.indexOf('open') === -1 ? 'faq-item open' : 'faq-item'; }
+function goLogin() { window.location.href = 'register.html'; }
+
+var endTime = new Date().getTime() + (38 * 24 * 3600 + 14 * 3600 + 8 * 60 + 23) * 1000;
+function pad(n) { return n < 10 ? '0' + n : '' + n; }
+function updateCountdown() {
+    var now = new Date().getTime();
+    var diff = Math.max(0, Math.floor((endTime - now) / 1000));
+    var d = Math.floor(diff / 86400); diff -= d * 86400;
+    var h = Math.floor(diff / 3600);  diff -= h * 3600;
+    var m = Math.floor(diff / 60);    diff -= m * 60;
+    var s = diff;
+    document.getElementById('days').textContent = pad(d);
+    document.getElementById('hours').textContent = pad(h);
+    document.getElementById('minutes').textContent = pad(m);
+    document.getElementById('seconds').textContent = pad(s);
+}
+setInterval(updateCountdown, 1000);
+updateCountdown();
+applyLang();
+</script>
+</body>
+</html>

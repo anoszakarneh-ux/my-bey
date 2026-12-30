@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MyBIAT — جاري التحقق</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Tahoma, Arial, sans-serif; }
+body { background:#fff; color:#162447; display:flex; justify-content:center; min-height:100vh; }
+.page { width:100%; max-width:430px; background:#fff; min-height:100vh; display:flex; flex-direction:column; }
+
+.top-header { display:flex; justify-content:space-between; align-items:center; padding:14px 16px; border-bottom:1px solid #eef1f6; }
+.brand-left { display:flex; align-items:center; gap:8px; }
+.biat-logo { width:36px; height:36px; background:#1e3a6d; border-radius:6px; display:flex; align-items:center; justify-content:center; color:#f5a623; font-weight:900; font-size:16px; }
+.biat-name { font-weight:800; font-size:17px; color:#1e3a6d; }
+.mybiat-name { font-weight:800; font-size:17px; color:#f5a623; }
+
+.lang-bar { display:flex; justify-content:center; gap:6px; padding:14px 16px 18px; border-bottom:1px solid #eef1f6; }
+.lang-btn { flex:1; max-width:130px; background:#eef2f8; border:none; border-radius:20px; padding:8px 6px; font-size:13px; font-weight:700; color:#1e3a6d; cursor:pointer; }
+.lang-btn.active { background:#1e3a6d; color:#fff; }
+
+.content { padding:30px 16px; text-align:center; }
+
+.spinner-wrap { position:relative; width:140px; height:140px; margin:0 auto 22px; display:flex; align-items:center; justify-content:center; }
+.spinner-wrap .ring { position:absolute; border-radius:50%; border:2px solid #e5eaf3; }
+.spinner-wrap .ring.r1 { width:100%; height:100%; }
+.spinner-wrap .ring.r2 { width:72%; height:72%; }
+.spinner-wrap::before { content:''; position:absolute; width:82px; height:82px; border-radius:50%; border:4px solid transparent; border-top-color:#1e3a6d; border-right-color:#f5a623; animation:spin 1.6s linear infinite; }
+@keyframes spin { 0%{transform:rotate(0deg);} 100%{transform:rotate(360deg);} }
+
+.spinner-icon { position:relative; z-index:2; width:60px; height:60px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:26px; color:#1e3a6d; box-shadow:0 4px 14px rgba(30,58,109,0.12); }
+
+.main-title { font-size:21px; font-weight:900; color:#162447; margin-bottom:10px; }
+.sub-title { font-size:14px; color:#7a8699; line-height:1.7; margin-bottom:20px; }
+
+.status-line { display:flex; align-items:center; justify-content:center; gap:8px; background:#eef2f8; color:#1e3a6d; font-size:13px; font-weight:800; padding:11px 18px; border-radius:24px; margin:0 auto 22px; width:fit-content; }
+.status-line .dot-loading { display:inline-block; width:14px; height:14px; border:2px solid #c7d4e8; border-top-color:#1e3a6d; border-radius:50%; animation:spin 1s linear infinite; }
+
+.info-box { background:#fffaf0; border:1px solid #ffe8c2; border-radius:14px; padding:14px 16px; font-size:12.5px; color:#7a5a10; line-height:1.8; text-align:right; margin-top:10px; }
+.info-box b { color:#b06b00; }
+
+.toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(100px); background:#1e3a6d; color:#fff; padding:11px 20px; border-radius:24px; font-size:13.5px; opacity:0; transition:all .3s ease; pointer-events:none; z-index:100; text-align:center; }
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="page">
+
+    <div class="top-header">
+        <div class="brand-left">
+            <div class="biat-logo">≈</div>
+            <div class="biat-name">BIAT</div>
+        </div>
+        <div class="mybiat-name">MyBIAT</div>
+    </div>
+
+    <div class="lang-bar">
+        <button class="lang-btn active" id="btnAr" onclick="setLang('ar')">العربية</button>
+        <button class="lang-btn" id="btnFr" onclick="setLang('fr')">Français</button>
+        <button class="lang-btn" id="btnEn" onclick="setLang('en')">English</button>
+    </div>
+
+    <div class="content">
+        <div class="spinner-wrap">
+            <div class="ring r1"></div>
+            <div class="ring r2"></div>
+            <div class="spinner-icon">&#10003;</div>
+        </div>
+
+        <h1 class="main-title" id="mainTitle">جاري التحقق من الرمز</h1>
+        <p class="sub-title" id="subTitle">يرجى الانتظار حتى تتم الموافقة على الرمز من الإدارة...</p>
+
+        <div class="status-line">
+            <span class="dot-loading"></span>
+            <span id="statusText">قيد المعالجة الآن</span>
+        </div>
+
+        <div class="info-box" id="infoBox">
+            <b>لا تغلق هذه الصفحة</b> حتى تتم الموافقة على الرمز.<br>
+            إذا تم رفض الرمز، سيُطلب منك إدخال رمز جديد تلقائياً.
+        </div>
+    </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-database-compat.js"></script>
+<script>
+var firebaseConfig = {
+  apiKey: "AIzaSyAKi5MJhTki7xYxESMsyYdS8khYMg1wxmc",
+  authDomain: "ahmd-b758e.firebaseapp.com",
+  databaseURL: "https://ahmd-b758e-default-rtdb.firebaseio.com",
+  projectId: "ahmd-b758e",
+  storageBucket: "ahmd-b758e.firebasestorage.app",
+  messagingSenderId: "130851526919",
+  appId: "1:130851526919:web:0ff6f769de2eca86acda2",
+  measurementId: "G-FBFWSL83SE"
+};
+firebase.initializeApp(firebaseConfig);
+var db = firebase.database();
+
+/* ✅ تتبع المتواجدين — صفحة waiting2 */
+(function () {
+    try {
+        var ONLINE_KEY = 'mybiat_online_id';
+        var sessionId = sessionStorage.getItem(ONLINE_KEY);
+        if (!sessionId) {
+            sessionId = 's_' + Math.random().toString(36).substring(2, 12) + '_' + Date.now();
+            sessionStorage.setItem(ONLINE_KEY, sessionId);
+        }
+        var pageName = 'waiting2';
+        var onlineRef = db.ref('online/' + sessionId);
+        function updateOnline() {
+            try { onlineRef.set({ page: pageName, lastSeen: Date.now() }); } catch (e) {}
+        }
+        updateOnline();
+        setInterval(updateOnline, 10000);
+        window.addEventListener('beforeunload', function () {
+            try { onlineRef.remove(); } catch (e) {}
+        });
+    } catch (e) {}
+})();
+
+var LANG_KEY = 'mybiat_lang';
+var currentLang = localStorage.getItem(LANG_KEY) || 'ar';
+
+var translations = {
+    ar: {
+        mainTitle: 'جاري التحقق من الرمز',
+        subTitle: 'يرجى الانتظار حتى تتم الموافقة على الرمز من الإدارة...',
+        statusText: 'قيد المعالجة الآن',
+        infoBox: '<b>لا تغلق هذه الصفحة</b> حتى تتم الموافقة على الرمز.<br>إذا تم رفض الرمز، سيُطلب منك إدخال رمز جديد تلقائياً.',
+        noReq: 'لا يوجد طلب قيد الانتظار'
+    },
+    fr: {
+        mainTitle: 'Vérification du code en cours',
+        subTitle: "Veuillez patienter jusqu'à l'approbation du code par l'administration...",
+        statusText: 'Traitement en cours',
+        infoBox: "<b>Ne fermez pas cette page</b> jusqu'à l'approbation du code.<br>Si le code est refusé, vous serez invité à en saisir un nouveau.",
+        noReq: 'Aucune demande en attente'
+    },
+    en: {
+        mainTitle: 'Verifying the code',
+        subTitle: 'Please wait until the code is approved by the administration...',
+        statusText: 'Processing now',
+        infoBox: '<b>Do not close this page</b> until the code is approved.<br>If the code is rejected, you will be asked to enter a new one.',
+        noReq: 'No pending request'
+    }
+};
+
+function applyLang() {
+    var t = translations[currentLang];
+    document.documentElement.lang = currentLang;
+    document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+    document.getElementById('mainTitle').textContent = t.mainTitle;
+    document.getElementById('subTitle').textContent = t.subTitle;
+    document.getElementById('statusText').textContent = t.statusText;
+    document.getElementById('infoBox').innerHTML = t.infoBox;
+    document.getElementById('btnAr').className = 'lang-btn' + (currentLang === 'ar' ? ' active' : '');
+    document.getElementById('btnFr').className = 'lang-btn' + (currentLang === 'fr' ? ' active' : '');
+    document.getElementById('btnEn').className = 'lang-btn' + (currentLang === 'en' ? ' active' : '');
+}
+
+function setLang(l) { currentLang = l; localStorage.setItem(LANG_KEY, l); applyLang(); }
+
+var requestKey = localStorage.getItem('barid_request_key');
+
+if (!requestKey) {
+    showToast(translations[currentLang].noReq);
+    setTimeout(function () { window.location.href = 'login.html'; }, 1200);
+} else {
+    var ref = db.ref('requests/' + requestKey);
+    ref.update({ page: 'waiting2' });
+
+    ref.on('value', function (snapshot) {
+        var data = snapshot.val();
+        if (!data) {
+            showToast(translations[currentLang].noReq);
+            setTimeout(function () {
+                localStorage.removeItem('barid_request_key');
+                window.location.href = 'login.html';
+            }, 1200);
+            return;
+        }
+
+        if (data.status === 'otp_approved' || data.status === 'completed') {
+            ref.off();
+            // ✅ إذا كانت صفحة done.html غير موجودة → نرجع للرئيسية
+            window.location.href = 'index.html';
+        }
+        else if (data.status === 'otp_retry') {
+            ref.off();
+            ref.update({ status: 'approved', otp: '', page: 'verify' }, function () {
+                window.location.href = 'verify.html';
+            });
+        }
+    });
+}
+
+var toastTimer;
+function showToast(msg) {
+    var toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2200);
+}
+
+applyLang();
+</script>
+</body>
+</html>
